@@ -1,0 +1,198 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+@layer base {
+  * {
+    border-color: theme('colors.slate.200');
+  }
+
+  .dark * {
+    border-color: theme('colors.slate.700');
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 font-sans antialiased transition-colors duration-200;
+  }
+
+  .dark body {
+    @apply bg-slate-900 text-slate-100;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display text-slate-900;
+  }
+
+  .dark h1, .dark h2, .dark h3, .dark h4, .dark h5, .dark h6 {
+    @apply text-slate-100;
+  }
+
+  .dark h1, .dark h2 {
+    @apply text-white;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-white/80 backdrop-blur-md border border-white/20 shadow-glass rounded-2xl transition-colors duration-200;
+  }
+
+  .dark .glass-card {
+    @apply bg-slate-800/80 border-slate-700/50 text-slate-100;
+  }
+
+  .btn-primary {
+    @apply bg-primary-600 hover:bg-primary-700 text-white font-medium py-2.5 px-5 rounded-xl transition-all duration-200 shadow-lg hover:shadow-glow;
+  }
+
+  .dark .btn-primary {
+    @apply bg-primary-500 hover:bg-primary-400 text-white;
+  }
+
+  .btn-secondary {
+    @apply bg-white hover:bg-slate-50 text-slate-700 font-medium py-2.5 px-5 rounded-xl border border-slate-200 transition-all duration-200;
+  }
+
+  .dark .btn-secondary {
+    @apply bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-600;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white/80 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all duration-200 text-slate-900;
+  }
+
+  .dark .input-field {
+    @apply bg-slate-800/80 border-slate-600 text-slate-100 focus:ring-primary-400/20 focus:border-primary-400;
+  }
+
+  .dark .input-field::placeholder {
+    color: rgb(100 116 139); /* slate-500 */
+  }
+
+  .sidebar-link {
+    @apply flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200;
+    @apply text-slate-300 hover:text-white hover:bg-white/10;
+  }
+
+  .dark .sidebar-link {
+    @apply hover:text-white hover:bg-slate-800;
+    color: rgb(148 163 184); /* slate-400 */
+  }
+
+  .sidebar-link-active {
+    @apply bg-white/20 text-white shadow-lg;
+  }
+
+  .dark .sidebar-link-active {
+    @apply bg-slate-700/50 text-white;
+  }
+
+  .status-badge {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium;
+  }
+
+  .status-draft {
+    @apply bg-slate-100 text-slate-600;
+  }
+
+  .dark .status-draft {
+    background-color: rgb(51 65 85); /* slate-700 */
+    color: rgb(203 213 225); /* slate-300 */
+  }
+
+  .status-submitted {
+    @apply bg-blue-100 text-blue-600;
+  }
+
+  .dark .status-submitted {
+    background-color: rgb(30 58 138 / 0.5); /* blue-900/50 */
+    color: rgb(147 197 253); /* blue-300 */
+  }
+
+  .status-approved {
+    @apply bg-green-100 text-green-600;
+  }
+
+  .dark .status-approved {
+    background-color: rgb(20 83 45 / 0.5); /* green-900/50 */
+    color: rgb(134 239 172); /* green-300 */
+  }
+
+  .status-rejected {
+    @apply bg-red-100 text-red-600;
+  }
+
+  .dark .status-rejected {
+    background-color: rgb(127 29 29 / 0.5); /* red-900/50 */
+    color: rgb(248 113 113); /* red-300 */
+  }
+
+  .status-revision {
+    @apply bg-orange-100 text-orange-600;
+  }
+
+  .dark .status-revision {
+    background-color: rgb(154 52 18 / 0.5); /* orange-900/50 */
+    color: rgb(253 186 116); /* orange-300 */
+  }
+
+  .gradient-bg {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+
+  .gradient-text {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary-600 to-accent-500;
+  }
+
+  .dark .gradient-text {
+    background-image: linear-gradient(to right, rgb(99 102 241), rgb(74 222 128));
+  }
+
+  /* Table styles */
+  .dark table {
+    @apply text-slate-100;
+  }
+
+  .dark thead {
+    @apply bg-slate-800/50 border-slate-700;
+  }
+
+  .dark tbody {
+    @apply divide-slate-700;
+  }
+
+  .dark tbody tr {
+    @apply hover:bg-slate-800/50;
+  }
+
+  .dark th {
+    color: rgb(203 213 225); /* slate-300 */
+  }
+
+  .dark td {
+    color: rgb(203 213 225); /* slate-300 */
+  }
+
+  /* Table first column (usually the name/title) needs to be more visible */
+  .dark td:first-child {
+    color: rgb(241 245 249); /* slate-50 - lighter for better visibility */
+  }
+
+  /* Stat card numbers */
+  .dark .text-3xl, .dark .text-2xl {
+    color: rgb(241 245 249); /* slate-50 for numbers */
+  }
+
+  /* Pagination buttons */
+  .dark .pagination-btn {
+    @apply bg-slate-800 border-slate-600 hover:bg-slate-700;
+    color: rgb(226 232 240); /* slate-200 */
+  }
+
+  /* Modal */
+  .dark .modal-overlay {
+    @apply bg-black/70;
+  }
+}
