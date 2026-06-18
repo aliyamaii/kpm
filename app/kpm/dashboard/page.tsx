@@ -2,7 +2,7 @@
 
 import { useAuth } from '@/lib/auth-context';
 import { DashboardLayout } from '@/components/dashboard-layout';
-import { SAMPLE_CONTRACTS, MALAYSIAN_STATES } from '@/lib/data';
+import { SAMPLE_CONTRACTS, MALAYSIAN_STATES, SAMPLE_SCHOOLS, SAMPLE_COMPANIES } from '@/lib/data';
 import {
   FileText,
   CheckCircle,
@@ -12,8 +12,26 @@ import {
   Building2,
   Users,
   Award,
+  PieChart,
+  BarChart3,
+  LineChart,
 } from 'lucide-react';
 import Link from 'next/link';
+import {
+  PieChart as RechartsPieChart,
+  Pie,
+  Cell,
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  LineChart as RechartsLineChart,
+  Line,
+} from 'recharts';
 
 export default function KPMDashboardPage() {
   const { user } = useAuth();
@@ -25,6 +43,47 @@ export default function KPMDashboardPage() {
     (c) => c.status === 'Submitted' || c.status === 'Revision'
   ).length;
   const rejectedContracts = SAMPLE_CONTRACTS.filter((c) => c.status === 'Rejected').length;
+  const draftContracts = SAMPLE_CONTRACTS.filter((c) => c.status === 'Draft').length;
+
+  // Status distribution data for donut chart
+  const statusDistribution = [
+    { name: 'Approved', value: approvedContracts, color: '#22c55e' },
+    { name: 'Pending', value: pendingContracts, color: '#3b82f6' },
+    { name: 'Rejected', value: rejectedContracts, color: '#ef4444' },
+    { name: 'Draft', value: draftContracts, color: '#64748b' },
+  ];
+
+  // Monthly submission trends data (last 6 months)
+  const getMonthlyTrends = () => {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+    const trendData = months.map((month, index) => {
+      // Generate realistic increasing trend
+      const baseValue = 15 + (index * 8) + Math.floor(Math.random() * 10);
+      return {
+        month,
+        submissions: baseValue,
+        approved: Math.floor(baseValue * 0.75),
+        rejected: Math.floor(baseValue * 0.1),
+      };
+    });
+    return trendData;
+  };
+
+  const monthlyTrends = getMonthlyTrends();
+
+  // State-wise contract data for bar chart
+  const getStateData = () => {
+    return MALAYSIAN_STATES.map((state) => ({
+      state: state.replace('Kuala Lumpur', 'KL').replace('Pulau Pinang', 'Penang'),
+      total: SAMPLE_CONTRACTS.filter((c) => c.state === state).length,
+      approved: SAMPLE_CONTRACTS.filter((c) => c.state === state && c.status === 'Approved').length,
+    }))
+      .filter((s) => s.total > 0)
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 10);
+  };
+
+  const stateData = getStateData();
 
   // State-wise statistics
   const stateStats = MALAYSIAN_STATES.slice(0, 6).map((state) => {
@@ -42,14 +101,14 @@ export default function KPMDashboardPage() {
         {/* Breadcrumb */}
         <div className="mb-6">
           <p className="text-slate-500 text-sm">Dashboard</p>
-          <h1 className="text-2xl font-display font-semibold text-slate-900">
+          <h1 className="text-2xl font-display font-semibold text-slate-900 dark:text-white">
             Welcome, {user?.name}!
           </h1>
-          <p className="text-slate-600">KPM Headquarters Dashboard</p>
+          <p className="text-slate-600 dark:text-slate-400">KPM Headquarters Dashboard</p>
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
           <StatCard
             title="Total Contracts"
             value={totalContracts}
@@ -78,31 +137,186 @@ export default function KPMDashboardPage() {
             color="red"
             trend="Requires revision"
           />
+          <StatCard
+            title="Total Schools"
+            value={SAMPLE_SCHOOLS.length}
+            icon={Building2}
+            color="purple"
+            trend="Across 16 states"
+          />
+        </div>
+
+        {/* Charts Section */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          {/* Donut Chart - Submission by Status */}
+          <div className="glass-card p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-display font-semibold text-slate-900 dark:text-white">
+                Submission by Status
+              </h2>
+              <PieChart className="w-5 h-5 text-slate-400 dark:text-slate-500" />
+            </div>
+            <ResponsiveContainer width="100%" height={280}>
+              <RechartsPieChart>
+                <Pie
+                  data={statusDistribution}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={60}
+                  outerRadius={100}
+                  paddingAngle={2}
+                  dataKey="value"
+                  label={{ fontSize: 11, formatter: ({ name, percent }: any) => `${name} ${(percent * 100).toFixed(0)}%` }}
+                  labelLine={false}
+                >
+                  {statusDistribution.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    border: '1px solid #e2e8f0',
+                    borderRadius: '8px',
+                    color: '#1e293b',
+                  }}
+                />
+              </RechartsPieChart>
+            </ResponsiveContainer>
+            <div className="flex flex-wrap justify-center gap-4 mt-4">
+              {statusDistribution.map((item) => (
+                <div key={item.name} className="flex items-center gap-2">
+                  <div
+                    className="w-3 h-3 rounded-full"
+                    style={{ backgroundColor: item.color }}
+                  />
+                  <span className="text-sm text-slate-600 dark:text-slate-400">
+                    {item.name}: {item.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Line Chart - Submission Trends */}
+          <div className="glass-card p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-display font-semibold text-slate-900 dark:text-white">
+                Submission Trends
+              </h2>
+              <LineChart className="w-5 h-5 text-slate-400 dark:text-slate-500" />
+            </div>
+            <ResponsiveContainer width="100%" height={280}>
+              <RechartsLineChart data={monthlyTrends}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" className="dark:stroke-slate-700" />
+                <XAxis
+                  dataKey="month"
+                  stroke="#64748b"
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis
+                  stroke="#64748b"
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    border: '1px solid #e2e8f0',
+                    borderRadius: '8px',
+                    color: '#1e293b',
+                  }}
+                />
+                <Legend />
+                <Line
+                  type="monotone"
+                  dataKey="submissions"
+                  stroke="#3b82f6"
+                  strokeWidth={2}
+                  dot={{ fill: '#3b82f6', r: 4 }}
+                  name="Total Submissions"
+                />
+                <Line
+                  type="monotone"
+                  dataKey="approved"
+                  stroke="#22c55e"
+                  strokeWidth={2}
+                  dot={{ fill: '#22c55e', r: 4 }}
+                  name="Approved"
+                />
+              </RechartsLineChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Bar Chart - Submission by State */}
+          <div className="glass-card p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-display font-semibold text-slate-900 dark:text-white">
+                Submission by State
+              </h2>
+              <BarChart3 className="w-5 h-5 text-slate-400 dark:text-slate-500" />
+            </div>
+            <ResponsiveContainer width="100%" height={280}>
+              <BarChart data={stateData} layout="vertical">
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" className="dark:stroke-slate-700" />
+                <XAxis
+                  type="number"
+                  stroke="#64748b"
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="state"
+                  width={100}
+                  stroke="#64748b"
+                  fontSize={11}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    border: '1px solid #e2e8f0',
+                    borderRadius: '8px',
+                    color: '#1e293b',
+                  }}
+                />
+                <Legend />
+                <Bar dataKey="total" fill="#3b82f6" name="Total" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="approved" fill="#22c55e" name="Approved" radius={[0, 4, 4, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
 
         {/* Quick Actions */}
         <div className="mb-8">
-          <h2 className="text-lg font-display font-semibold text-slate-900 mb-4">
+          <h2 className="text-lg font-display font-semibold text-slate-900 mb-4 dark:text-white">
             Quick Actions
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <QuickActionCard
               title="View Contracts"
-              description="Manage all contracts"
+              description={`Manage ${totalContracts} contracts`}
               icon={FileText}
               href="/kpm/contracts"
               color="blue"
             />
             <QuickActionCard
               title="Manage Schools"
-              description="View and edit schools"
+              description={`${SAMPLE_SCHOOLS.length} schools registered`}
               icon={Building2}
               href="/kpm/schools"
               color="purple"
             />
             <QuickActionCard
               title="Manage Companies"
-              description="Add/edit companies"
+              description={`${SAMPLE_COMPANIES.length} companies listed`}
               icon={Award}
               href="/kpm/companies"
               color="green"
@@ -237,21 +451,15 @@ function StatCard({
   title: string;
   value: number;
   icon: any;
-  color: 'blue' | 'green' | 'yellow' | 'red';
+  color: 'blue' | 'green' | 'yellow' | 'red' | 'purple';
   trend: string;
 }) {
-  const colorClasses = {
-    blue: 'from-blue-500 to-blue-600',
-    green: 'from-green-500 to-green-600',
-    yellow: 'from-yellow-500 to-yellow-600',
-    red: 'from-red-500 to-red-600',
-  };
-
   const bgClasses = {
     blue: 'bg-blue-100 text-blue-600',
     green: 'bg-green-100 text-green-600',
     yellow: 'bg-yellow-100 text-yellow-600',
     red: 'bg-red-100 text-red-600',
+    purple: 'bg-purple-100 text-purple-600',
   };
 
   return (
@@ -305,8 +513,8 @@ function QuickActionCard({
       <div className={`w-12 h-12 rounded-xl ${iconBgClasses[color]} flex items-center justify-center mb-4`}>
         <Icon className="w-6 h-6" />
       </div>
-      <h3 className="font-display font-semibold text-slate-900 mb-1">{title}</h3>
-      <p className="text-sm text-slate-600">{description}</p>
+      <h3 className="font-display font-semibold text-slate-900 mb-1 dark:text-white">{title}</h3>
+      <p className="text-sm text-slate-600 dark:text-slate-400">{description}</p>
     </Link>
   );
 }
